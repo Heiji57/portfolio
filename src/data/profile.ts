@@ -24,7 +24,7 @@ export const stack = {
     { category: 'Backend', items: ['Spring boot', 'Java', 'Kotlin', 'FastAPI', 'Python', 'Go', 'Node.js'] },
     { category: 'Database', items: ['PostgreSQL', 'MySQL', 'Redis', 'SQLite', 'SQL'] },
     { category: 'DevOps', items: ['Docker', 'AWS', 'Grafana', 'Cloudflare', 'GitHub Actions', 'Nginx'] },
-    { category: 'Tools', items: ['GitHub', 'Git', 'JetBrains', 'VS Code', 'Superset'] },
+    { category: 'Tools', items: ['GitHub', 'Git', 'JetBrains', 'VS Code', 'Orca', 'Claude Code'] },
   ],
 } as const;
 
