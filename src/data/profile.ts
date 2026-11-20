@@ -21,9 +21,9 @@ export const stack = {
   description: '문제에 맞는 도구를 고릅니다. 지금 가장 자주 쓰는 것들입니다.',
   groups: [
     { category: 'Frontend', items: ['React', 'JavaScript', 'TypeScript', 'Tailwind'] },
-    { category: 'Backend', items: ['Spring boot', 'Java', 'Kotlin', 'FastAPI', 'Python', 'Go'] },
-    { category: 'Database', items: ['PostgreSQL', 'MySQL', 'Redis', 'SQLite'] },
-    { category: 'DevOps', items: ['Docker', 'AWS', 'Grafana', 'Cloudflare', 'GitHub Actions'] },
+    { category: 'Backend', items: ['Spring boot', 'Java', 'Kotlin', 'FastAPI', 'Python', 'Go', 'Node.js', 'Express.js'] },
+    { category: 'Database', items: ['PostgreSQL', 'MySQL', 'Redis', 'SQLite', 'SQL'] },
+    { category: 'DevOps', items: ['Docker', 'AWS', 'Grafana', 'Cloudflare', 'GitHub Actions', 'Nginx'] },
     { category: 'Tools', items: ['GitHub', 'Git', 'JetBrains', 'VS Code', 'Superset'] },
   ],
 } as const;
