@@ -9,7 +9,7 @@ export function Contact() {
       id="contact"
       className="flex min-h-screen flex-col gap-[clamp(40px,6vh,112px)] pt-[clamp(64px,10vh,160px)]"
     >
-      <SectionHeader eyebrow="/ 05 Contact" title={['Ask me', 'anything']} size="sm" />
+      <SectionHeader eyebrow="/ 06 Contact" title={['Ask me', 'anything']} size="sm" />
 
       <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] content-start gap-12 pb-[clamp(32px,6vh,120px)]">
         {faqs.map(({ question, answer }, i) => (

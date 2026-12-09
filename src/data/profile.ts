@@ -14,6 +14,7 @@ export const navItems = [
   { href: '#stack', label: 'Stack' },
   { href: '#me', label: 'About' },
   { href: '#projects', label: 'Projects' },
+  { href: '#records', label: 'Records' },
   { href: '#contact', label: 'Contact' },
 ] as const;
 
@@ -30,6 +31,22 @@ export const stack = {
 
 export const about =
   '안녕하세요, Backend Engineer 김민수입니다. 서버 아키텍처와 파이프라인, 기술 스택을 우리 서비스에 어떤 것이 적합할지 고민하고, 최적의 성능을 만들면서 비용을 줄이는 방법을 찾아가는 과정이 정말 즐거웠습니다. 또한 도메인과의 협업을 통해서 서비스의 방향성을 이해하고, 그에 맞는 기술적 해결책을 제시하는 과정에서 많은 성취감을 느꼈습니다. 앞으로도 다양한 분야에서 경험을 쌓고, 문제를 해결하는 개발자가 되고 싶습니다.';
+
+/**
+ * Awards and certifications, newest first. DRAFT: placeholder entries, replace with real ones.
+ * Adding an entry needs no layout change; `project` is an index into `projects`.
+ */
+export const records = {
+  description: '대회와 자격 시험을 통해 검증받은 경험들입니다.',
+  items: [
+    { type: 'award', date: '[YYYY.MM]', title: '[대회명]', rank: '[수상 등급]', issuer: '[주최 기관]', project: 0 },
+    { type: 'cert', date: '[YYYY.MM]', title: '[자격증명 1]', issuer: '[발급 기관]' },
+    { type: 'cert', date: '[YYYY.MM]', title: '[자격증명 2]', issuer: '[발급 기관]' },
+  ],
+} satisfies {
+  description: string;
+  items: { type: 'award' | 'cert'; date: string; title: string; rank?: string; issuer: string; project?: number }[];
+};
 
 export const faqs = [
   {
