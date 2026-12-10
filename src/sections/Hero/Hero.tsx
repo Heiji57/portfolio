@@ -7,7 +7,7 @@ export function Hero() {
   return (
     <section
       id="about"
-      className="relative grid min-h-screen grid-cols-[minmax(260px,380px)_minmax(0,1fr)] overflow-hidden bg-bg-hero"
+      className="relative grid min-h-screen snap-start grid-cols-[minmax(260px,380px)_minmax(0,1fr)] overflow-hidden bg-bg-hero"
     >
       <HeroBackground />
 

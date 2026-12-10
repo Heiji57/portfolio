@@ -6,6 +6,14 @@
     scroll-behavior: smooth;
   }
 
+  /* Main page: each full-screen block (class `snap-start`) settles into place on wide screens.
+     Taller blocks still scroll freely inside; phones skip it because their viewport height keeps changing. */
+  @media (min-width: 768px) {
+    html {
+      scroll-snap-type: y mandatory;
+    }
+  }
+
   body {
     margin: 0;
     background: var(--color-bg);

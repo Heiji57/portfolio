@@ -13,7 +13,7 @@ export function About() {
     <Section
       id="me"
       ref={ref}
-      className="relative flex min-h-screen flex-wrap content-center items-center gap-4 overflow-hidden py-[clamp(64px,8vw,96px)]"
+      className="relative flex min-h-screen snap-start flex-wrap content-center items-center gap-4 overflow-hidden py-[clamp(64px,8vw,96px)]"
     >
       <div
         className="pointer-events-none absolute -top-10 -left-[120px] h-[760px] w-[900px]"

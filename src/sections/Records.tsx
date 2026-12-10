@@ -29,7 +29,7 @@ export function Records({ onOpen }: { onOpen: (index: number) => void }) {
   return (
     <Section
       id="records"
-      className="grid min-h-screen content-center items-start gap-x-16 gap-y-12 py-[clamp(64px,9vw,120px)] min-[952px]:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]"
+      className="grid min-h-screen snap-start content-center items-start gap-x-16 gap-y-12 py-[clamp(64px,9vw,120px)] min-[952px]:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]"
     >
       <div className="flex flex-col gap-5 min-[952px]:sticky min-[952px]:top-12 min-[952px]:order-last min-[952px]:items-end min-[952px]:text-right">
         <Eyebrow>/ 05 Records</Eyebrow>
