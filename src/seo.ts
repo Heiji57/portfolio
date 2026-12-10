@@ -1,5 +1,6 @@
 import { about, contactLinks, faqs, profile, site, stack } from '@/data/profile';
 import { projects } from '@/data/projects';
+import { plainText } from '@/lib/format';
 
 const personId = `${site.url}#person`;
 const websiteId = `${site.url}#website`;
@@ -54,7 +55,7 @@ export function structuredData() {
             genre: project.category,
             description: project.summary,
             dateCreated: project.year,
-            keywords: project.stack,
+            keywords: project.stack.join(', '),
             creator: { '@id': personId },
           },
         })),
@@ -96,17 +97,34 @@ export function llmsTxt() {
       '',
       project.summary,
       '',
-      `- Role: ${project.role}`,
+      `- Role: ${project.role}${project.roleNote ? ` (${project.roleNote})` : ''}`,
       `- Period: ${project.period}`,
-      `- Team: ${project.team}`,
-      `- Stack: ${project.stack}`,
+      `- Team: ${project.team}${project.teamParts ? ` (${project.teamParts.map((t) => `${t.label} ${t.count}`).join(' · ')})` : ''}`,
+      `- Stack: ${project.stack.join(', ')}`,
+      '',
+      '#### 프로젝트 소개',
+      '',
+      plainText(project.intro.body),
+      '',
+      '#### 주요 기능',
+      '',
+      ...project.features.map((g) => `- ${g.group}: ${g.items.join(', ')}`),
+      '',
+      '#### 이슈',
     );
-    for (const section of project.sections) {
-      lines.push('', `#### ${section.title}`, '');
-      if (section.body) lines.push(section.body);
-      if (section.body && section.items) lines.push('');
-      if (section.items) lines.push(...section.items.map((item) => `- ${item}`));
-    }
+    project.issues.forEach((issue, i) => {
+      lines.push('', `##### ${i + 1}. ${issue.title}`);
+      const parts = [
+        ['문제 상황', issue.situation],
+        ['행동', issue.action],
+        ['근거', issue.reason],
+        ['결과', issue.result],
+      ] as const;
+      for (const [label, items] of parts) {
+        if (items?.length) lines.push('', `${label}:`, ...items.map((item) => `- ${plainText(item)}`));
+      }
+    });
+    lines.push('', '#### 회고', '', ...project.retro.map((r) => `- ${plainText(r)}`));
   }
 
   lines.push('', '## FAQ');

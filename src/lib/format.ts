@@ -11,3 +11,8 @@ export function pad2(n: number) {
 export function clamp01(n: number) {
   return Math.min(1, Math.max(0, n));
 }
+
+/** Drops the `**…**` emphasis markers, for plain-text output. */
+export function plainText(text: string) {
+  return text.replace(/\*\*(.+?)\*\*/g, '$1');
+}
