@@ -119,9 +119,6 @@ export function ZoomPan({ stageWidth, toolbar, className, label, children }: Zoo
         >
           {children}
         </div>
-        <span className="pointer-events-none absolute right-3 bottom-2.5 rounded bg-bg/80 px-2 py-1 font-mono text-micro text-fg-subtle max-sm:hidden">
-          드래그 이동 · 더블클릭 확대
-        </span>
       </div>
     </div>
   );

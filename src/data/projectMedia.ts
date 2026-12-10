@@ -2,6 +2,7 @@
  * Project images and videos are picked up by file convention, no imports needed:
  *
  *   src/assets/projects/<slug>/cover.webp   → list card + "next project" preview (cover.mp4 also works)
+ *   src/assets/projects/<slug>/logo.webp    → square logo in the case-study header (optional)
  *   src/assets/projects/<slug>/01.webp      → gallery slide 1
  *   src/assets/projects/<slug>/02.mp4       → gallery slide 2 (videos can sit between images) …
  *
@@ -25,12 +26,13 @@ export interface GalleryMedia extends Media {
 
 export interface ProjectMedia {
   cover?: Media;
+  logo?: string;
   gallery: GalleryMedia[];
 }
 
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
 
-const bySlug = new Map<string, { cover?: Media; gallery: GalleryMedia[] }>();
+const bySlug = new Map<string, { cover?: Media; logo?: string; gallery: GalleryMedia[] }>();
 
 for (const [path, src] of Object.entries(files)) {
   const [slug, file] = path.split('/').slice(-2);
@@ -39,6 +41,7 @@ for (const [path, src] of Object.entries(files)) {
   const media: Media = { src, kind: VIDEO_EXT.test(file) ? 'video' : 'image' };
   const entry = bySlug.get(slug) ?? { gallery: [] };
   if (name.toLowerCase() === 'cover') entry.cover = media;
+  else if (name.toLowerCase() === 'logo') entry.logo = src;
   else entry.gallery.push({ ...media, name });
   bySlug.set(slug, entry);
 }
@@ -72,5 +75,5 @@ export function mediaFor(slug: string): ProjectMedia {
   const entry = bySlug.get(slug);
   if (!entry) return { gallery: [] };
   const gallery = [...entry.gallery].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return { cover: entry.cover, gallery };
+  return { cover: entry.cover, logo: entry.logo, gallery };
 }
