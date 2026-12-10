@@ -37,7 +37,6 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
   const flows = arch.flows ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const flow = flows.find((f) => f.id === picked);
-  const info = flow ?? arch.overview;
 
   const chips = (
     <div role="group" aria-label="흐름 선택" className="flex flex-wrap gap-1.5">
@@ -95,15 +94,15 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
         </div>
       </ZoomPan>
 
-      {info && (
+      {flow && (
         <div
           aria-live="polite"
           className="grid items-start gap-x-5 gap-y-2 rounded-xl border border-line bg-surface px-5 py-[18px] sm:grid-cols-[120px_minmax(0,1fr)]"
         >
-          <span className="font-mono text-caption text-accent">{flow ? `PATH · ${flow.name}` : 'OVERVIEW'}</span>
+          <span className="font-mono text-caption text-accent">PATH · {flow.name}</span>
           <div className="flex flex-col gap-1.5">
-            <span className="text-small leading-[1.6] font-semibold">{info.path}</span>
-            <span className="text-ui leading-[1.6] text-fg-subtle">{info.desc}</span>
+            <span className="text-small leading-[1.6] font-semibold">{flow.path}</span>
+            <span className="text-ui leading-[1.6] text-fg-subtle">{flow.desc}</span>
           </div>
         </div>
       )}
@@ -111,27 +110,19 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
   );
 }
 
-/** Architecture block inside the intro: a layered diagram, or an image, both zoomable. */
+/** Architecture section body: a layered diagram, or an image, both zoomable. */
 export function ProjectArchitecture({ arch, title }: { arch: Architecture; title: string }) {
-  return (
-    <div className="mt-6 flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-2">
-          <h4 className="m-0 text-title font-bold tracking-[-0.01em]">서비스 아키텍처</h4>
-          <p className="m-0 text-small leading-[1.7] text-pretty text-fg-subtle">{arch.description}</p>
-        </div>
-        <span className="font-mono text-caption text-fg-muted max-sm:hidden">드래그 이동 · +/− 확대 · 화면 맞춤</span>
-      </div>
-
-      {arch.layers ? (
+  if (arch.layers) {
+    return (
+      <div className="flex flex-col gap-5">
         <LayeredDiagram arch={arch} title={title} />
-      ) : (
-        arch.image && (
-          <ZoomPan stageWidth={1200} label={arch.image.caption} className="bg-white">
-            <img src={arch.image.src} alt={arch.image.caption} draggable={false} className="block h-auto w-full p-4" />
-          </ZoomPan>
-        )
-      )}
-    </div>
+      </div>
+    );
+  }
+  if (!arch.image) return null;
+  return (
+    <ZoomPan stageWidth={1200} label={arch.image.caption} className="bg-white">
+      <img src={arch.image.src} alt={arch.image.caption} draggable={false} className="block h-auto w-full p-4" />
+    </ZoomPan>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ProjectImage } from '@/components/ProjectImage';
 import type { GallerySlide } from '@/data/projects';
 import { useInterval } from '@/hooks/useInterval';
@@ -12,6 +12,15 @@ const IMAGE_TICKS = 20;
 export function ProjectGallery({ title, slides }: { title: string; slides: GallerySlide[] }) {
   const [tick, setTick] = useState(0);
   const [videoTicks, setVideoTicks] = useState<Record<number, number>>({});
+  /** Width / height of the first image, so slides fill the frame without bars. */
+  const [ratio, setRatio] = useState(16 / 9);
+  useEffect(() => {
+    const first = slides[0];
+    if (!first || first.kind !== 'image') return;
+    const img = new Image();
+    img.onload = () => img.naturalHeight && setRatio(img.naturalWidth / img.naturalHeight);
+    img.src = first.src;
+  }, [slides]);
   useInterval(() => setTick((t) => t + 1), TICK_MS);
 
   const count = slides.length;
@@ -49,7 +58,7 @@ export function ProjectGallery({ title, slides }: { title: string; slides: Galle
         </div>
       )}
 
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">
+      <div className="relative w-full overflow-hidden bg-surface" style={{ aspectRatio: ratio }}>
         {slides.map(({ caption, src, kind }, i) => {
           const on = i === current;
           return (

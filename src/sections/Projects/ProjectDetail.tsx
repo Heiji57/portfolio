@@ -114,7 +114,7 @@ const PARTS = [
 function IssueBlock({ issue, no }: { issue: Issue; no: number }) {
   return (
     <article className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(240px,340px)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4 lg:sticky lg:top-[120px]">
+      <div className="flex flex-col gap-4">
         <span className="font-display text-[clamp(56px,6vw,72px)] leading-[0.9] text-stroke">{pad2(no)}</span>
         <h4 className="m-0 text-[clamp(24px,2.6vw,30px)] leading-[1.3] font-bold tracking-[-0.02em] text-balance">
           {issue.title}
@@ -189,27 +189,20 @@ export function ProjectDetail({ index, onOpen, onClose }: ProjectDetailProps) {
         </span>
       </header>
 
-      <article className="mx-auto flex max-w-[1312px] flex-col gap-[clamp(64px,8vw,96px)] px-gutter pt-[clamp(40px,6vw,72px)] pb-[120px]">
-        <div className="flex flex-col gap-8">
-          <HeaderCard project={project} />
-          {project.gallery.length > 0 && (
-            <div className="w-full max-w-[960px]">
-              <ProjectGallery key={index} title={project.title} slides={project.gallery} />
-            </div>
-          )}
-        </div>
+      <article className="mx-auto box-content flex max-w-[1080px] flex-col gap-[clamp(64px,8vw,96px)] px-gutter pt-[clamp(40px,6vw,72px)] pb-[120px]">
+        <HeaderCard project={project} />
 
         <section className="flex flex-col gap-8">
           <SectionTitle no={1}>프로젝트 소개</SectionTitle>
-          <p className="m-0 max-w-[1000px] text-[clamp(17px,1.6vw,19px)] leading-[1.9] text-pretty text-fg-soft">
+          <p className="m-0 text-[clamp(17px,1.6vw,19px)] leading-[1.9] text-pretty text-fg-soft">
             <Emphasis text={intro} />
           </p>
-          {architecture && <ProjectArchitecture arch={architecture} title={project.title} />}
+          {project.gallery.length > 0 && <ProjectGallery key={index} title={project.title} slides={project.gallery} />}
         </section>
 
         <section className="flex flex-col gap-8">
           <SectionTitle no={2}>주요 기능</SectionTitle>
-          <dl className="m-0 flex max-w-[960px] flex-col border-t-2 border-fg">
+          <dl className="m-0 flex flex-col border-t-2 border-fg">
             {features.map((g) => (
               <div key={g.group} className="grid gap-x-8 gap-y-1 border-b border-line px-2 py-[22px] sm:grid-cols-[220px_minmax(0,1fr)]">
                 <dt className="text-body leading-[1.9] font-bold">{g.group}</dt>
@@ -225,8 +218,15 @@ export function ProjectDetail({ index, onOpen, onClose }: ProjectDetailProps) {
           </dl>
         </section>
 
+        {architecture && (
+          <section className="flex flex-col gap-8">
+            <SectionTitle no={3}>서비스 아키텍처</SectionTitle>
+            <ProjectArchitecture arch={architecture} title={project.title} />
+          </section>
+        )}
+
         <section className="flex flex-col gap-8">
-          <SectionTitle no={3}>이슈</SectionTitle>
+          <SectionTitle no={architecture ? 4 : 3}>이슈</SectionTitle>
           <div className="flex flex-col gap-[clamp(56px,6vw,72px)]">
             {issues.map((issue, i) => (
               <IssueBlock key={issue.title} issue={issue} no={i + 1} />
@@ -235,10 +235,8 @@ export function ProjectDetail({ index, onOpen, onClose }: ProjectDetailProps) {
         </section>
 
         <section className="flex flex-col gap-8">
-          <SectionTitle no={4}>회고</SectionTitle>
-          <div className="max-w-[900px]">
-            <Bullets items={retro} className="text-body-lg leading-[1.85] text-fg-soft" />
-          </div>
+          <SectionTitle no={architecture ? 5 : 4}>회고</SectionTitle>
+          <Bullets items={retro} className="text-body-lg leading-[1.85] text-fg-soft" />
         </section>
       </article>
 
