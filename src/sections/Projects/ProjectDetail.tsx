@@ -132,7 +132,7 @@ function IssueBlock({ issue, no }: { issue: Issue; no: number }) {
           const hot = key === 'result';
           return (
             <div key={key} className="grid gap-x-6 gap-y-2 border-b border-line py-[22px] sm:grid-cols-[120px_minmax(0,1fr)]">
-              <dt className={cx('pt-1 font-mono text-label', hot ? 'text-accent' : 'text-fg-muted')}>{label}</dt>
+              <dt className={cx('pt-1 font-mono text-ui', hot ? 'text-accent' : 'text-fg-muted')}>{label}</dt>
               <dd className="m-0">
                 <Bullets items={items} className={cx('text-body leading-[1.75]', hot ? 'text-fg' : 'text-fg-soft')} />
               </dd>
@@ -208,7 +208,7 @@ export function ProjectDetail({ index, onOpen, onClose }: ProjectDetailProps) {
                 <dt className="text-body leading-[1.9] font-bold">{g.group}</dt>
                 <dd className="m-0 flex flex-col">
                   {g.items.map((item) => (
-                    <span key={item} className="text-base leading-[1.9] text-fg-soft">
+                    <span key={item} className="text-body leading-[1.9] text-fg-soft">
                       {item}
                     </span>
                   ))}

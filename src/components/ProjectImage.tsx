@@ -16,6 +16,8 @@ interface ProjectImageProps extends ComponentProps<typeof Placeholder> {
   active?: boolean;
   /** Videos only: called with the duration in seconds once metadata is loaded. */
   onDuration?: (seconds: number) => void;
+  /** Videos only: still frame shown until the video can play. */
+  poster?: string;
 }
 
 /**
@@ -30,12 +32,15 @@ export function ProjectImage({
   overlay,
   active = true,
   onDuration,
+  poster,
   className,
   style,
   ...placeholder
 }: ProjectImageProps) {
   const video = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
+  // Videos are several hundred KB, so nothing (not even the poster) is fetched until the box is near the screen.
+  const [near, setNear] = useState(false);
 
   // Browsers refuse to play (and pause) off-screen muted video, so only play while it is on screen.
   useEffect(() => {
@@ -43,7 +48,19 @@ export function ProjectImage({
     if (!el) return;
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     io.observe(el);
-    return () => io.disconnect();
+    const nearIo = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        nearIo.disconnect();
+      },
+      { rootMargin: '50% 0px' },
+    );
+    nearIo.observe(el);
+    return () => {
+      io.disconnect();
+      nearIo.disconnect();
+    };
   }, [src, kind]);
 
   useEffect(() => {
@@ -53,9 +70,9 @@ export function ProjectImage({
   useEffect(() => {
     const el = video.current;
     if (!el) return;
-    if (active && visible) el.play().catch(() => {});
+    if (active && visible && near) el.play().catch(() => {});
     else el.pause();
-  }, [active, visible, src]);
+  }, [active, visible, near, src]);
 
   if (!src) return <Placeholder className={className} style={style} {...placeholder} />;
 
@@ -66,12 +83,13 @@ export function ProjectImage({
       {kind === 'video' ? (
         <video
           ref={video}
-          src={src}
+          src={near ? src : undefined}
+          poster={near ? poster : undefined}
           aria-label={alt}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={near ? 'auto' : 'none'}
           onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && onDuration?.(e.currentTarget.duration)}
           className={mediaClass}
         />

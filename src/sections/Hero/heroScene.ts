@@ -88,7 +88,8 @@ export function mountHeroScene(el: HTMLElement) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
-  renderer.domElement.style.cssText = 'width:100%;height:100%;display:block';
+  // Starts transparent over the poster and fades in once the first frame is drawn.
+  renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease';
   el.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -161,6 +162,7 @@ export function mountHeroScene(el: HTMLElement) {
   }
 
   let visible = true;
+  let shown = false;
   let raf = 0;
 
   const resize = () => {
@@ -193,6 +195,10 @@ export function mountHeroScene(el: HTMLElement) {
     });
     orb.position.y = 1.9 + Math.sin(t * 0.8) * 0.25;
     renderer.render(scene, camera);
+    if (!shown) {
+      shown = true;
+      renderer.domElement.style.opacity = '1';
+    }
   };
   raf = requestAnimationFrame(loop);
 

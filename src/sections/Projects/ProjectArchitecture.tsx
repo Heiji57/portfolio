@@ -27,7 +27,7 @@ function Node({ node, picked }: { node: ArchNode; picked: string | null }) {
       )}
     >
       <span className="text-small font-bold [overflow-wrap:anywhere]">{node.title}</span>
-      {node.note && <span className="text-caption leading-[1.45] text-fg-subtle">{node.note}</span>}
+      {node.note && <span className="text-label leading-[1.45] text-fg-subtle">{node.note}</span>}
     </div>
   );
 }
@@ -74,7 +74,7 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
                 )}
               >
                 <div className="flex flex-col gap-1">
-                  <span className="font-mono text-micro tracking-eyebrow text-fg-muted">{layer.code}</span>
+                  <span className="font-mono text-caption tracking-eyebrow text-fg-muted">{layer.code}</span>
                   <span className="text-small font-bold">{layer.name}</span>
                 </div>
                 <div className="flex gap-2.5">
@@ -84,7 +84,7 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
                 </div>
               </div>
               {layer.link && (
-                <div className="flex h-10 items-center justify-center gap-2.5 font-mono text-micro text-fg-subtle">
+                <div className="flex h-10 items-center justify-center gap-2.5 font-mono text-caption text-fg-subtle">
                   <span className={cx('h-[26px] w-[1.5px]', picked ? 'bg-accent' : 'bg-line-strong')} />
                   <span>{layer.link}</span>
                 </div>
