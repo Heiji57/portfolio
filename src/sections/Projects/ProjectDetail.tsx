@@ -1,7 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { DisplayHeading } from '@/components/DisplayHeading';
 import { Emphasis } from '@/components/Emphasis';
-import { Eyebrow } from '@/components/Eyebrow';
 import { projects, type Issue, type Project } from '@/data/projects';
 import { cx, pad2 } from '@/lib/format';
 import { ProjectArchitecture } from './ProjectArchitecture';
@@ -14,53 +12,69 @@ interface ProjectDetailProps {
   onClose: () => void;
 }
 
-function MetaCell({ label, value, note, children }: { label: string; value: string; note?: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2.5 bg-[#0f0f11] px-7 py-6">
-      <dt className="font-mono text-caption tracking-[0.06em] text-fg-muted">{label}</dt>
-      <dd className="m-0 flex flex-col gap-1">
-        <span className="text-title-sm font-bold tracking-[-0.01em]">{value}</span>
-        {note && <span className="text-ui text-fg-subtle">{note}</span>}
-        {children}
-      </dd>
-    </div>
-  );
-}
+const ICON = { width: 18, height: 18, viewBox: '0 0 18 18', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6 } as const;
 
-/** Period · role · team · stack as one panel of cells. */
-function MetaPanel({ project: p }: { project: Project }) {
+/** Logo, title, period, summary, role · team, and stack chips in one card. */
+function HeaderCard({ project: p }: { project: Project }) {
+  const teamDetail = p.teamParts?.map((t) => `${t.label} ${t.count}`).join(' · ') ?? p.teamNote;
   return (
-    <dl className="m-0 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.7fr]">
-      <MetaCell label="PERIOD · 기간" value={p.period} note={p.periodNote} />
-      <MetaCell label="ROLE · 직책" value={p.role} note={p.roleNote} />
-      <MetaCell label="TEAM · 팀" value={p.team} note={p.teamNote}>
-        {p.teamParts && (
-          <span className="mt-1.5 flex flex-wrap gap-1.5">
-            {p.teamParts.map((t) => (
-              <span
-                key={t.label}
-                className={cx(
-                  'rounded-md px-2 py-0.5 font-mono text-caption',
-                  t.mine ? 'bg-accent text-bg' : 'bg-surface-hover text-fg-soft',
-                )}
-              >
-                {t.label} {t.count}
-              </span>
-            ))}
+    <section className="flex flex-col gap-6 rounded-2xl border border-line bg-[#121214] px-[clamp(20px,3vw,36px)] py-[clamp(24px,3vw,32px)]">
+      <div className="flex items-center gap-[clamp(16px,2.4vw,28px)] max-sm:flex-col max-sm:items-start">
+        {p.logo ? (
+          <img
+            src={p.logo}
+            alt={`${p.title} 로고`}
+            width={96}
+            height={96}
+            className="size-[clamp(72px,8vw,96px)] flex-none rounded-[22px] border border-line-strong object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid size-[clamp(72px,8vw,96px)] flex-none place-items-center rounded-[22px] border border-line-strong bg-surface-hover font-display text-[40px] text-fg-subtle"
+          >
+            {p.title.slice(0, 1)}
           </span>
         )}
-      </MetaCell>
-      <div className="flex flex-col gap-2.5 bg-[#0f0f11] px-7 py-6">
-        <dt className="font-mono text-caption tracking-[0.06em] text-fg-muted">STACK · 기술</dt>
-        <dd className="m-0 flex flex-wrap gap-1.5">
-          {p.stack.map((s) => (
-            <span key={s} className="rounded-full border border-line-strong px-2.5 py-1 text-label text-fg-soft">
-              {s}
-            </span>
-          ))}
-        </dd>
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 className="m-0 text-[clamp(36px,4vw,48px)] leading-[1.15] font-bold tracking-[-0.03em]">{p.title}</h2>
+            <span className="text-title-sm font-semibold text-fg-muted">{p.period}</span>
+          </div>
+          <p className="m-0 text-body leading-[1.6] text-pretty text-fg-soft">{p.summary}</p>
+        </div>
       </div>
-    </dl>
+
+      <div className="flex flex-wrap items-center gap-x-9 gap-y-3 text-base">
+        <span className="inline-flex items-center gap-2.5 text-accent">
+          <svg {...ICON} aria-hidden="true">
+            <circle cx="9" cy="6" r="3" />
+            <path d="M3 15.5c.8-3 3-4.5 6-4.5s5.2 1.5 6 4.5" />
+          </svg>
+          <span className="font-bold text-fg">{p.role}</span>
+        </span>
+        <span className="inline-flex flex-wrap items-center gap-2.5 text-accent">
+          <svg {...ICON} aria-hidden="true">
+            <circle cx="6.5" cy="6" r="2.5" />
+            <circle cx="12.5" cy="7" r="2" />
+            <path d="M1.5 15c.6-2.6 2.3-4 5-4s4.4 1.4 5 4" />
+            <path d="M12 11.2c2.2 0 3.7 1 4.5 3.3" />
+          </svg>
+          <span className="font-bold text-fg">{p.team}</span>
+          {teamDetail && <span className="text-ui text-fg-subtle">{teamDetail}</span>}
+        </span>
+      </div>
+
+      <div className="h-px bg-line" />
+
+      <ul aria-label="기술 스택" className="m-0 flex list-none flex-wrap gap-2.5 p-0">
+        {p.stack.map((s) => (
+          <li key={s} className="rounded-lg border border-[#2c2c31] bg-surface-hover px-3.5 py-1.5 text-ui text-fg-soft">
+            {s}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -176,48 +190,20 @@ export function ProjectDetail({ index, onOpen, onClose }: ProjectDetailProps) {
       </header>
 
       <article className="mx-auto flex max-w-[1312px] flex-col gap-[clamp(64px,8vw,96px)] px-gutter pt-[clamp(40px,6vw,72px)] pb-[120px]">
-        <section className="flex flex-col gap-10">
-          <div className="flex flex-col gap-6">
-            <Eyebrow>
-              / {project.category} · {project.year}
-            </Eyebrow>
-            <DisplayHeading as="h2" size="xl" lines={[project.title]} />
-            <p className="m-0 max-w-[880px] text-lead leading-[1.6] font-medium text-pretty text-fg-soft">
-              {project.summary}
-            </p>
-          </div>
-          <MetaPanel project={project} />
+        <div className="flex flex-col gap-8">
+          <HeaderCard project={project} />
           {project.gallery.length > 0 && (
             <div className="w-full max-w-[960px]">
               <ProjectGallery key={index} title={project.title} slides={project.gallery} />
             </div>
           )}
-        </section>
+        </div>
 
         <section className="flex flex-col gap-8">
           <SectionTitle no={1}>프로젝트 소개</SectionTitle>
-          <aside className="flex flex-col gap-6 rounded-[14px] border border-line bg-[#121214] px-[clamp(20px,3vw,40px)] py-[clamp(24px,3vw,36px)]">
-            <span className="flex items-center gap-2.5 font-mono text-caption tracking-eyebrow text-accent">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <circle cx="8" cy="8" r="6.5" />
-                <path d="M8 7.2v4M8 4.6v.1" />
-              </svg>
-              OVERVIEW
-            </span>
-            <p className="m-0 max-w-[1000px] text-[clamp(17px,1.6vw,19px)] leading-[1.9] text-pretty text-fg-soft">
-              <Emphasis text={intro.body} />
-            </p>
-            {intro.facts && (
-              <div className="grid gap-y-5 border-t border-line pt-5 sm:grid-cols-3">
-                {intro.facts.map((f) => (
-                  <div key={f.label} className="flex flex-col gap-1 pr-6">
-                    <span className="text-[22px] font-bold tracking-[-0.01em]">{f.value}</span>
-                    <span className="text-ui text-fg-subtle">{f.label}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </aside>
+          <p className="m-0 max-w-[1000px] text-[clamp(17px,1.6vw,19px)] leading-[1.9] text-pretty text-fg-soft">
+            <Emphasis text={intro} />
+          </p>
           {architecture && <ProjectArchitecture arch={architecture} title={project.title} />}
         </section>
 

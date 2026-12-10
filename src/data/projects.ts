@@ -25,30 +25,35 @@ export interface ArchNode {
   title: string;
   note?: string;
   kind?: 'service' | 'store' | 'external';
+  /** Ids of the flows that pass through this box. */
+  flows: string[];
 }
 
-/**
- * One row of the architecture diagram: entry → (logic) → storage.
- * `edge` labels the first arrow, `edge2` the arrow into storage. Rows without `logic` draw one long arrow.
- */
-export interface ArchFlow {
+/** One horizontal band of the diagram, drawn top to bottom. `link` labels the connector to the next band. */
+export interface ArchLayer {
+  code: string;
   name: string;
-  entry: ArchNode;
-  edge: string;
-  logic?: ArchNode;
-  edge2?: string;
-  stores: ArchNode[];
-  /** Draws the arrows dashed, for real-time (SSE) events. */
-  realtime?: boolean;
+  link?: string;
+  nodes: ArchNode[];
+}
+
+/** A request path; picking it highlights its boxes and shows `path` and `desc` under the diagram. */
+export interface ArchFlow {
+  id: string;
+  name: string;
+  path: string;
+  desc: string;
 }
 
 export interface ArchitectureEntry {
   /** One line above the diagram. */
   description: string;
-  /** Flow diagram drawn as rows. */
-  client?: { title: string; note: string; io: string };
+  /** Layered diagram with selectable flows… */
+  layers?: ArchLayer[];
   flows?: ArchFlow[];
-  /** Or an image from `src/assets/projects/<slug>/body/`, by file name without extension. */
+  /** Shown under the diagram while no flow is picked. */
+  overview?: { path: string; desc: string };
+  /** …or an image from `src/assets/projects/<slug>/body/`, by file name without extension. */
   image?: { file: string; caption: string };
 }
 
@@ -82,16 +87,17 @@ interface ProjectEntry {
   category: string;
   year: string;
   summary: string;
+  /** e.g. '2026.01 ~ 05' */
   period: string;
-  periodNote?: string;
   role: string;
-  roleNote?: string;
+  /** e.g. '팀 6명' */
   team: string;
+  /** Shown after the team size when there are no `teamParts`. */
   teamNote?: string;
   teamParts?: TeamPart[];
   stack: string[];
-  /** 01 프로젝트 소개: a paragraph (emphasis) and up to three key facts. */
-  intro: { body: string; facts?: { value: string; label: string }[] };
+  /** 01 프로젝트 소개 (emphasis) */
+  intro: string;
   architecture?: ArchitectureEntry;
   /** 02 주요 기능 */
   features: FeatureGroup[];
@@ -108,13 +114,15 @@ interface ProjectEntry {
 
 export interface Project extends Omit<ProjectEntry, 'gallery' | 'architecture'> {
   cover?: Media;
+  /** `logo.*` in the project's asset folder. */
+  logo?: string;
   gallery: GallerySlide[];
   architecture?: Architecture;
 }
 
 /** One slide per media file, with the text registered for its file name; the architecture image resolved to a URL. */
 function withImages({ gallery: texts = {}, architecture, ...entry }: ProjectEntry): Project {
-  const { cover, gallery } = mediaFor(entry.slug);
+  const { cover, logo, gallery } = mediaFor(entry.slug);
   let arch: Architecture | undefined;
   if (architecture) {
     const { image, ...rest } = architecture;
@@ -125,6 +133,7 @@ function withImages({ gallery: texts = {}, architecture, ...entry }: ProjectEntr
   return {
     ...entry,
     cover,
+    logo,
     gallery: gallery.map((media) => ({ ...media, ...texts[media.name] })),
     architecture: arch,
   };
@@ -141,20 +150,12 @@ const entries: ProjectEntry[] = [
     category: 'Industry Collaboration',
     year: '2026',
     summary: 'Collabops 기업과의 산학협력으로 문서 도메인의 실시간 편집 기능을 zero to one으로 개발하고 런칭한 프로젝트.',
-    period: '2026.03 — Present',
+    period: '2026.03 ~ Present',
     role: 'PM · BE',
-    roleNote: '팀장 · 구성원 5명 리드',
-    team: '5명',
+    team: '팀 5명',
     teamNote: '산학협력 팀',
     stack: ['ReBAC / RBAC', 'CI/CD', 'FastAPI', 'PostgreSQL'],
-    intro: {
-      body: 'Collabops 기업과 진행한 산학협력 프로젝트입니다. **팀장**으로서 구성원 5명을 이끌고 매주 1회 CTO와 미팅을 진행하며, 기획서에 맞춰 문서 도메인의 **실시간 편집 기능을 처음부터 개발**해 실제 서비스에 런칭했습니다.',
-      facts: [
-        { value: 'Zero to One', label: '실시간 편집 기능 개발 · 런칭' },
-        { value: '주 1회', label: 'CTO 미팅으로 우선순위 정렬' },
-        { value: '보안 · 성능', label: '기업 테스트 기준 통과' },
-      ],
-    },
+    intro: 'Collabops 기업과 진행한 산학협력 프로젝트입니다. **팀장**으로서 구성원 5명을 이끌고 매주 1회 CTO와 미팅을 진행하며, 기획서에 맞춰 문서 도메인의 **실시간 편집 기능을 처음부터 개발**해 실제 서비스에 런칭했습니다.',
     features: [
       { group: '실시간 편집', items: ['여러 사용자가 같은 문서를 동시에 편집', '변경 사항 실시간 반영'] },
       { group: '접근 권한', items: ['ReBAC/RBAC 기반 문서 접근 권한 관리', '사용자별 편집 권한 부여'] },
@@ -209,11 +210,9 @@ const entries: ProjectEntry[] = [
     category: 'App Service',
     year: '2026',
     summary: '도서관 책 대여를 할 수 있고, 책 검색 및 추천을 받을 수 있는 교내 도서 관리 서비스.',
-    period: '2026.01 — 2026.05',
-    periodNote: '5개월',
+    period: '2026.01 ~ 05',
     role: 'PM · Backend',
-    roleNote: '기획 · 유일한 백엔드 개발자',
-    team: '6명',
+    team: '팀 6명',
     teamParts: [
       { label: 'FE', count: 2 },
       { label: 'BE', count: 1, mine: true },
@@ -221,68 +220,85 @@ const entries: ProjectEntry[] = [
       { label: 'DE', count: 2 },
     ],
     stack: ['Spring Boot', 'Kotlin', 'PostgreSQL', 'Redis', 'OAuth2', 'QueryDSL', 'SSE'],
-    intro: {
-      body: '교내 도서관의 책 대여 · 예약 · 반납과 도서 검색, 추천을 제공하는 도서 관리 서비스입니다. PM이자 **유일한 백엔드 개발자**로 참여해 Spring Boot · Kotlin 서버를 구축하고 **REST API 약 50개**를 설계했습니다. 2025년에 Java로 만든 첫 번째 버전을 전면 개편하면서 **서버를 Kotlin으로 재구축**했습니다.',
-      facts: [
-        { value: '약 50개', label: 'REST API 설계' },
-        { value: 'Java → Kotlin', label: 'V1 → V2 전면 개편' },
-        { value: '11팀 중 2위', label: 'AI Expo 선발 · 전시' },
-      ],
-    },
+    intro: '교내 도서관의 책 대여 · 예약 · 반납과 도서 검색, 추천을 제공하는 도서 관리 서비스입니다. PM이자 **유일한 백엔드 개발자**로 참여해 Spring Boot · Kotlin 서버를 구축하고 **REST API 약 50개**를 설계했습니다. 2025년에 Java로 만든 첫 번째 버전을 전면 개편하면서 **서버를 Kotlin으로 재구축**했습니다.',
     architecture: {
-      description: '요청이 들어와 저장소까지 가는 길을 흐름별로 나눴습니다. 흐름을 고르면 그 경로만 강조됩니다.',
-      client: { title: 'Web · App', note: 'React · React Native', io: '↓ HTTP 요청 · 구독　　↑ SSE · FCM 이벤트' },
+      description: '요청이 클라이언트에서 저장소까지 지나는 계층을 위에서 아래로 쌓았습니다. 흐름을 고르면 그 흐름이 거치는 노드만 강조됩니다.',
+      overview: {
+        path: '6개 흐름이 4개 계층을 위에서 아래로 지나갑니다.',
+        desc: '위 버튼에서 흐름을 고르면 그 흐름이 거치는 노드만 강조되고, 여기에 경로가 표시됩니다.',
+      },
       flows: [
         {
+          id: 'cache',
           name: '페이지 캐시',
-          entry: { title: '캐시 스케줄러', note: '인기 30분 · 랭킹 1시간 · 최신 매일 12시' },
-          edge: '주기 갱신',
-          logic: { title: '메인 · 랭킹 · 상세 · 마이', note: '캐시 우선 조회 · 앱 시작 시 워밍업' },
-          edge2: '적재 · 조회',
-          stores: [
-            { title: 'Redis', note: '페이지 캐시', kind: 'store' },
-            { title: 'PostgreSQL', note: '주기 집계', kind: 'store' },
-          ],
+          path: '캐시 스케줄러 → PostgreSQL 집계 → Redis 적재 → 메인 · 랭킹 캐시 우선 조회 → Web · App',
+          desc: '인기 30분 · 랭킹 1시간 · 최신 매일 12시 주기로 미리 집계해 둡니다.',
         },
+        { id: 'auth', name: '인증', path: 'Web · App → Spring Security (JWT · OAuth2) → Redis', desc: 'Refresh Token과 OAuth state를 Redis에 보관합니다.' },
         {
-          name: '인증',
-          entry: { title: 'Spring Security', note: 'JWT 필터 · OAuth2 소셜 로그인' },
-          edge: '토큰 · state 저장',
-          stores: [{ title: 'Redis', note: 'Refresh Token · OAuth state', kind: 'store' }],
-        },
-        {
+          id: 'search',
           name: '도서 검색',
-          entry: { title: 'REST Controller', note: '약 50개 API' },
-          edge: '요청',
-          logic: { title: '도서 검색', note: '소속 도서관 필터 · 관련도 정렬' },
-          edge2: 'ts_rank',
-          stores: [{ title: 'PostgreSQL', note: 'tsvector 전문 검색', kind: 'store' }],
+          path: 'Web · App → Spring Security → REST Controller → 도서 검색 → PostgreSQL tsvector',
+          desc: '소속 도서관으로 필터한 뒤 ts_rank로 관련도 정렬합니다.',
         },
         {
+          id: 'rental',
           name: '대여',
-          entry: { title: 'REST Controller', note: '약 50개 API' },
-          edge: '요청',
-          logic: { title: '대여 · 예약 · 반납 · 승인', note: '낙관적 락 · 충돌 시 백오프 재시도' },
-          edge2: '조건부 update',
-          stores: [{ title: 'PostgreSQL', note: 'JPA · QueryDSL', kind: 'store' }],
+          path: 'Web · App → REST Controller → 대여 · 예약 · 반납 · 승인 → PostgreSQL 조건부 update',
+          desc: '낙관적 락으로 버전을 확인하고, 충돌하면 백오프 후 재시도합니다.',
         },
         {
+          id: 'notify',
           name: '알림',
-          entry: { title: '연체 스케줄러', note: '매일 00:05 KST · 대여 승인 이벤트' },
-          edge: '연체 · 승인 알림',
-          logic: { title: 'NotificationPublishService', note: 'DB 저장 → 코루틴 비동기 발송' },
-          edge2: '발송',
-          stores: [
-            { title: 'Firebase FCM', note: '모바일 푸시', kind: 'external' },
-            { title: 'SSE Emitter', note: '사용자 알림' },
+          path: '연체 스케줄러 · 대여 승인 → NotificationPublishService → Firebase FCM · SSE Emitter → Web · App',
+          desc: 'DB에 저장한 뒤 코루틴으로 비동기 발송합니다.',
+        },
+        {
+          id: 'sse',
+          name: '실시간 구독',
+          path: 'Web · App → SSE 구독 엔드포인트 → SSE Emitter → Web · App',
+          desc: '알림과 사서 대여 요청 목록을 실시간으로 갱신합니다.',
+        },
+      ],
+      layers: [
+        {
+          code: 'CLIENT',
+          name: '클라이언트',
+          link: 'HTTP 요청 · SSE 구독',
+          nodes: [{ title: 'Web · App', note: 'React · React Native', flows: ['cache', 'auth', 'search', 'rental', 'notify', 'sse'] }],
+        },
+        {
+          code: 'REQUEST ENTRY',
+          name: '요청 진입',
+          link: '호출',
+          nodes: [
+            { title: '캐시 스케줄러', note: '인기 30분 · 랭킹 1시간 · 최신 12시', flows: ['cache'] },
+            { title: 'Spring Security', note: 'JWT 필터 · OAuth2', flows: ['auth', 'search', 'rental'] },
+            { title: 'REST Controller', note: '약 50개 API', flows: ['search', 'rental'] },
+            { title: '연체 스케줄러', note: '매일 00:05 KST', flows: ['notify'] },
+            { title: 'SSE 구독 엔드포인트', note: '알림 · 대여 요청 목록', flows: ['sse'] },
           ],
         },
         {
-          name: '실시간 구독',
-          entry: { title: 'SSE 구독 엔드포인트', note: '알림 · 사서 대여 요청 목록' },
-          edge: 'emitter 등록 → 클라이언트로 이벤트',
-          realtime: true,
-          stores: [{ title: 'SSE Emitter', note: '사서 대여 요청 실시간 갱신' }],
+          code: 'BUSINESS LOGIC',
+          name: '비즈니스 로직',
+          link: '읽기 · 쓰기 · 발송',
+          nodes: [
+            { title: '메인 · 랭킹 · 상세 · 마이', note: '캐시 우선 조회 · 워밍업', flows: ['cache'] },
+            { title: '도서 검색', note: '소속 도서관 필터 · 관련도 정렬', flows: ['search'] },
+            { title: '대여 · 예약 · 반납 · 승인', note: '낙관적 락 · 백오프 재시도', flows: ['rental', 'notify'] },
+            { title: 'NotificationPublishService', note: 'DB 저장 → 코루틴 비동기 발송', flows: ['notify'] },
+          ],
+        },
+        {
+          code: 'STORAGE · EXTERNAL',
+          name: '저장소 · 외부',
+          nodes: [
+            { title: 'Redis', note: '페이지 캐시 · Refresh Token', kind: 'store', flows: ['cache', 'auth'] },
+            { title: 'PostgreSQL', note: 'JPA · QueryDSL · tsvector', kind: 'store', flows: ['cache', 'search', 'rental', 'notify'] },
+            { title: 'Firebase FCM', note: '모바일 푸시', kind: 'external', flows: ['notify'] },
+            { title: 'SSE Emitter', note: '사용자 알림 · 대여 요청 실시간', flows: ['notify', 'sse'] },
+          ],
         },
       ],
     },
@@ -351,20 +367,11 @@ const entries: ProjectEntry[] = [
     category: 'AI Productivity',
     year: '2026',
     summary: '할 일과 회고를 기록하면 AI가 기간별 회고를 요약하고, 관심 주제별로 기록을 모아 정리해 주는 개인 회고 아카이브.',
-    period: '2026.05 — Present',
+    period: '2026.05 ~ Present',
     role: 'Full-stack · AI',
-    roleNote: '기획부터 FE · BE · AI까지',
-    team: 'Solo',
-    teamNote: '1인 개발',
+    team: '1인 개발',
     stack: ['FastAPI', 'PostgreSQL(pgvector)', 'Redis', 'Celery', 'Gemini', 'React', 'TypeScript'],
-    intro: {
-      body: '할 일과 하루 회고를 기록하면 GitHub 커밋, Google Calendar 일정과 연결해 **주간 · 월간 · 연간 회고를 AI가 자동으로 요약**하고, 사용자가 정한 주제에 맞는 기록을 **임베딩 검색으로 모아 정리**해 주는 서비스입니다. 기획부터 FE · BE · AI까지 혼자 개발했고, 서버는 FastAPI와 Clean Architecture로 구성했습니다.',
-      facts: [
-        { value: '약 290개', label: '테스트로 주요 흐름 검증' },
-        { value: '9~69%', label: '주제 정리 입력 토큰 (전체 대비)' },
-        { value: 'Solo', label: '기획 · FE · BE · AI' },
-      ],
-    },
+    intro: '할 일과 하루 회고를 기록하면 GitHub 커밋, Google Calendar 일정과 연결해 **주간 · 월간 · 연간 회고를 AI가 자동으로 요약**하고, 사용자가 정한 주제에 맞는 기록을 **임베딩 검색으로 모아 정리**해 주는 서비스입니다. 기획부터 FE · BE · AI까지 혼자 개발했고, 서버는 FastAPI와 Clean Architecture로 구성했습니다.',
     architecture: {
       description: 'FastAPI 요청이 Redis 큐를 거쳐 역할별 Celery 워커로 분리되고, 결과는 pub/sub · SSE로 전달됩니다.',
       image: { file: 'pipeline', caption: '서비스 파이프라인' },
