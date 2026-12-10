@@ -9,7 +9,7 @@ export function Stack() {
         eyebrow="/ 02 Stack"
         title={['My', 'Stack']}
         size="md"
-        className="sticky top-12 flex-[1_1_320px] gap-5"
+        className="flex-[1_1_320px] gap-5"
       >
         <p className="m-0 max-w-80 text-body leading-[1.65] text-pretty text-fg-subtle">{stack.description}</p>
       </SectionHeader>
