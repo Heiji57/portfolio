@@ -14,6 +14,7 @@ export const navItems = [
   { href: '#stack', label: 'Stack' },
   { href: '#me', label: 'About' },
   { href: '#projects', label: 'Projects' },
+  { href: '#records', label: 'Records' },
   { href: '#contact', label: 'Contact' },
 ] as const;
 
@@ -30,6 +31,29 @@ export const stack = {
 
 export const about =
   '안녕하세요, Backend Engineer 김민수입니다. 서버 아키텍처와 파이프라인, 기술 스택을 우리 서비스에 어떤 것이 적합할지 고민하고, 최적의 성능을 만들면서 비용을 줄이는 방법을 찾아가는 과정이 정말 즐거웠습니다. 또한 도메인과의 협업을 통해서 서비스의 방향성을 이해하고, 그에 맞는 기술적 해결책을 제시하는 과정에서 많은 성취감을 느꼈습니다. 앞으로도 다양한 분야에서 경험을 쌓고, 문제를 해결하는 개발자가 되고 싶습니다.';
+
+/**
+ * Awards and certifications, newest first. DRAFT: placeholder entries, replace with real ones.
+ * Adding an entry needs no layout change; `project` is an index into `projects`.
+ */
+export interface RecordItem {
+  type: 'award' | 'cert';
+  date: string;
+  title: string;
+  rank?: string;
+  issuer: string;
+  /** Index into `projects`, shown as a link to that case study. */
+  project?: number;
+}
+
+export const records: { description: string; items: RecordItem[] } = {
+  description: '대회와 자격 시험을 통해 검증받은 경험들입니다.',
+  items: [
+    { type: 'cert', date: '2026.12', title: 'SQLD', issuer: '한국데이터산업진흥원' },
+    { type: 'award', date: '2026.11', title: '산업혁신 AX 아이디어 해커톤', rank: '대상', issuer: 'KAIST' },
+    { type: 'cert', date: '2025.07', title: '프로그래밍 기능사', issuer: '한국산업인력공단' },
+  ],
+};
 
 export const faqs = [
   {
