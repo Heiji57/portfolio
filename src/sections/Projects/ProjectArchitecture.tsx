@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ArchNode, Architecture } from '@/data/projects';
 import { cx } from '@/lib/format';
-import { ZoomPan } from './ZoomPan';
+import { FitStage } from './FitStage';
 
 /** Natural width of the layered diagram before it is scaled to fit. */
 const STAGE = 1100;
@@ -63,7 +63,7 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
 
   return (
     <>
-      <ZoomPan stageWidth={STAGE} toolbar={chips} label={`${title} 서비스 아키텍처`} className="bg-bg">
+      <FitStage stageWidth={STAGE} toolbar={chips} label={`${title} 서비스 아키텍처`} className="bg-bg">
         <div className="flex flex-col p-6">
           {layers.map((layer, i) => (
             <div key={layer.code} className="flex flex-col">
@@ -92,7 +92,7 @@ function LayeredDiagram({ arch, title }: { arch: Architecture; title: string }) 
             </div>
           ))}
         </div>
-      </ZoomPan>
+      </FitStage>
 
       {flow && (
         <div
@@ -121,8 +121,8 @@ export function ProjectArchitecture({ arch, title }: { arch: Architecture; title
   }
   if (!arch.image) return null;
   return (
-    <ZoomPan stageWidth={1200} label={arch.image.caption} className="bg-white">
+    <FitStage stageWidth={1200} label={arch.image.caption} className="bg-white">
       <img src={arch.image.src} alt={arch.image.caption} draggable={false} className="block h-auto w-full p-4" />
-    </ZoomPan>
+    </FitStage>
   );
 }
