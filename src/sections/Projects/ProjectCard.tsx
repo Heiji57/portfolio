@@ -66,7 +66,7 @@ export function ProjectCard({ project, index, focus, onOpen }: ProjectCardProps)
           />
         </div>
         <div className="flex justify-between gap-4 font-mono text-caption uppercase">
-          <span className="text-fg-muted">{project.stack}</span>
+          <span className="text-fg-muted">{project.stack.join(" · ")}</span>
           <span>{project.year} ↗</span>
         </div>
       </div>
