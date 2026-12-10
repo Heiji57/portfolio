@@ -4,7 +4,7 @@ import { stack } from '@/data/profile';
 
 export function Stack() {
   return (
-    <Section id="stack" bordered={false} className="flex min-h-screen flex-wrap content-center items-center gap-12 py-[clamp(64px,9vw,120px)]">
+    <Section id="stack" bordered={false} className="flex min-h-screen snap-start flex-wrap content-center items-center gap-12 py-[clamp(64px,9vw,120px)]">
       <SectionHeader
         eyebrow="/ 02 Stack"
         title={['My', 'Stack']}

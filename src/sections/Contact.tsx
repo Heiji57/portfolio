@@ -7,7 +7,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      className="flex min-h-screen flex-col gap-[clamp(40px,6vh,112px)] pt-[clamp(64px,10vh,160px)]"
+      className="flex min-h-screen snap-start flex-col gap-[clamp(40px,6vh,112px)] pt-[clamp(64px,10vh,160px)]"
     >
       <SectionHeader eyebrow="/ 06 Contact" title={['Ask me', 'anything']} size="sm" />
 
