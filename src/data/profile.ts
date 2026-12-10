@@ -36,16 +36,23 @@ export const about =
  * Awards and certifications, newest first. DRAFT: placeholder entries, replace with real ones.
  * Adding an entry needs no layout change; `project` is an index into `projects`.
  */
-export const records = {
+export interface RecordItem {
+  type: 'award' | 'cert';
+  date: string;
+  title: string;
+  rank?: string;
+  issuer: string;
+  /** Index into `projects`, shown as a link to that case study. */
+  project?: number;
+}
+
+export const records: { description: string; items: RecordItem[] } = {
   description: '대회와 자격 시험을 통해 검증받은 경험들입니다.',
   items: [
-    { type: 'award', date: '[YYYY.MM]', title: '[대회명]', rank: '[수상 등급]', issuer: '[주최 기관]', project: 0 },
-    { type: 'cert', date: '[YYYY.MM]', title: '[자격증명 1]', issuer: '[발급 기관]' },
-    { type: 'cert', date: '[YYYY.MM]', title: '[자격증명 2]', issuer: '[발급 기관]' },
+    { type: 'cert', date: '2026.12', title: 'SQLD', issuer: '한국데이터산업진흥원' },
+    { type: 'award', date: '[YYYY.MM]', title: '산업혁신 AX 아이디어 해커톤', rank: '대상', issuer: 'KAIST' },
+    { type: 'cert', date: '2025.07', title: '프로그래밍 기능사', issuer: '한국산업인력공단' },
   ],
-} satisfies {
-  description: string;
-  items: { type: 'award' | 'cert'; date: string; title: string; rank?: string; issuer: string; project?: number }[];
 };
 
 export const faqs = [
