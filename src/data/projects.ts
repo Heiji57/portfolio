@@ -46,13 +46,9 @@ export interface ArchFlow {
 }
 
 export interface ArchitectureEntry {
-  /** One line above the diagram. */
-  description: string;
   /** Layered diagram with selectable flows… */
   layers?: ArchLayer[];
   flows?: ArchFlow[];
-  /** Shown under the diagram while no flow is picked. */
-  overview?: { path: string; desc: string };
   /** …or an image from `src/assets/projects/<slug>/body/`, by file name without extension. */
   image?: { file: string; caption: string };
 }
@@ -222,11 +218,6 @@ const entries: ProjectEntry[] = [
     stack: ['Spring Boot', 'Kotlin', 'PostgreSQL', 'Redis', 'OAuth2', 'QueryDSL', 'SSE'],
     intro: '교내 도서관의 책 대여 · 예약 · 반납과 도서 검색, 추천을 제공하는 도서 관리 서비스입니다. PM이자 **유일한 백엔드 개발자**로 참여해 Spring Boot · Kotlin 서버를 구축하고 **REST API 약 50개**를 설계했습니다. 2025년에 Java로 만든 첫 번째 버전을 전면 개편하면서 **서버를 Kotlin으로 재구축**했습니다.',
     architecture: {
-      description: '요청이 클라이언트에서 저장소까지 지나는 계층을 위에서 아래로 쌓았습니다. 흐름을 고르면 그 흐름이 거치는 노드만 강조됩니다.',
-      overview: {
-        path: '6개 흐름이 4개 계층을 위에서 아래로 지나갑니다.',
-        desc: '위 버튼에서 흐름을 고르면 그 흐름이 거치는 노드만 강조되고, 여기에 경로가 표시됩니다.',
-      },
       flows: [
         {
           id: 'cache',
@@ -373,7 +364,6 @@ const entries: ProjectEntry[] = [
     stack: ['FastAPI', 'PostgreSQL(pgvector)', 'Redis', 'Celery', 'Gemini', 'React', 'TypeScript'],
     intro: '할 일과 하루 회고를 기록하면 GitHub 커밋, Google Calendar 일정과 연결해 **주간 · 월간 · 연간 회고를 AI가 자동으로 요약**하고, 사용자가 정한 주제에 맞는 기록을 **임베딩 검색으로 모아 정리**해 주는 서비스입니다. 기획부터 FE · BE · AI까지 혼자 개발했고, 서버는 FastAPI와 Clean Architecture로 구성했습니다.',
     architecture: {
-      description: 'FastAPI 요청이 Redis 큐를 거쳐 역할별 Celery 워커로 분리되고, 결과는 pub/sub · SSE로 전달됩니다.',
       image: { file: 'pipeline', caption: '서비스 파이프라인' },
     },
     features: [
