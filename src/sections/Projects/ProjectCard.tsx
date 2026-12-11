@@ -35,6 +35,7 @@ export function ProjectCard({ project, index, focus, onOpen }: ProjectCardProps)
       <ProjectImage
         src={project.cover?.src}
         kind={project.cover?.kind}
+        poster={project.cover?.poster}
         alt={`${project.title} cover`}
         fit="cover"
         overlay={

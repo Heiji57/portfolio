@@ -2,6 +2,7 @@
  * Project images and videos are picked up by file convention, no imports needed:
  *
  *   src/assets/projects/<slug>/cover.webp   → list card + "next project" preview (cover.mp4 also works)
+ *   src/assets/projects/<slug>/poster.webp  → still frame shown while a cover.mp4 loads (optional)
  *   src/assets/projects/<slug>/logo.webp    → square logo in the case-study header (optional)
  *   src/assets/projects/<slug>/01.webp      → gallery slide 1
  *   src/assets/projects/<slug>/02.mp4       → gallery slide 2 (videos can sit between images) …
@@ -17,6 +18,8 @@ const files = import.meta.glob<string>(
 export interface Media {
   src: string;
   kind: 'image' | 'video';
+  /** Videos only: still image shown until the video can play. */
+  poster?: string;
 }
 
 export interface GalleryMedia extends Media {
@@ -32,7 +35,7 @@ export interface ProjectMedia {
 
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v)$/i;
 
-const bySlug = new Map<string, { cover?: Media; logo?: string; gallery: GalleryMedia[] }>();
+const bySlug = new Map<string, { cover?: Media; logo?: string; poster?: string; gallery: GalleryMedia[] }>();
 
 for (const [path, src] of Object.entries(files)) {
   const [slug, file] = path.split('/').slice(-2);
@@ -42,6 +45,7 @@ for (const [path, src] of Object.entries(files)) {
   const entry = bySlug.get(slug) ?? { gallery: [] };
   if (name.toLowerCase() === 'cover') entry.cover = media;
   else if (name.toLowerCase() === 'logo') entry.logo = src;
+  else if (name.toLowerCase() === 'poster') entry.poster = src;
   else entry.gallery.push({ ...media, name });
   bySlug.set(slug, entry);
 }
@@ -75,5 +79,6 @@ export function mediaFor(slug: string): ProjectMedia {
   const entry = bySlug.get(slug);
   if (!entry) return { gallery: [] };
   const gallery = [...entry.gallery].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return { cover: entry.cover, logo: entry.logo, gallery };
+  const cover = entry.cover && entry.poster && entry.cover.kind === 'video' ? { ...entry.cover, poster: entry.poster } : entry.cover;
+  return { cover, logo: entry.logo, gallery };
 }
