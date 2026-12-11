@@ -50,7 +50,7 @@ src/assets/projects/archive/body/pipeline.png
 ```ts
 // src/data/projects.ts
 {
-  slug: 'collabops',
+  slug: 'eodigallae',
   // ...
   gallery: {
     '01': { caption: '메인 화면', description: '문서 목록과 실시간 편집 화면입니다.' },
