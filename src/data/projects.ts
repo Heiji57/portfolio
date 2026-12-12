@@ -142,7 +142,7 @@ const entries: ProjectEntry[] = [
       '01': { caption: '탐색 화면', description: '관광지와 축제를 표와 지도로 함께 보고, 오늘 운영 여부와 휴무일을 바로 확인합니다.' },
       '02': { caption: 'AI 추천 코스', description: '코스 3개를 일차별 시간표 · 이동 수단 · 추천 이유와 함께 비교합니다.' },
       '03': { caption: '여행 상세', description: '여행 하나에 일정안을 여러 개 두고, 그중 하나를 확정합니다.' },
-      '04': { caption: '구글 캘린더 올리기', description: '확정한 일정안에서 바뀐 일정만 골라 캘린더에 반영합니다.' },
+      '04': { caption: '내 여행', description: '다가오는 여행과 확정한 일정안, 구글 캘린더 업로드 상태를 한눈에 봅니다.' },
     },
     title: '어디갈래',
     category: 'AI Travel Planner',
