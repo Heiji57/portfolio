@@ -65,7 +65,7 @@ export function ProjectSwitcher({ current, onOpen }: { current: number; onOpen: 
           href="#"
           onClick={open(selected)}
           className={cx(
-            'grid items-center gap-6 border-t sm:grid-cols-[240px_minmax(0,1fr)] border-line pt-6 text-fg',
+            'grid items-center gap-6 border-t border-line pt-6 text-fg sm:grid-cols-[240px_minmax(0,1fr)]',
             focusRing,
           )}
         >

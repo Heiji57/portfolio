@@ -38,30 +38,28 @@ export function Records({ onOpen }: { onOpen: (index: number) => void }) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-10">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="분류 필터">
-            {filters.map(({ id, label }) => {
-              const on = filter === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setFilter(id);
-                    setShowAll(false);
-                  }}
-                  className={cx(
-                    'min-h-11 cursor-pointer rounded-full border px-4 font-mono text-caption uppercase transition-colors',
-                    on ? 'border-fg bg-fg text-bg' : 'border-line-strong bg-transparent text-fg-subtle hover:text-fg',
-                  )}
-                >
-                  {label} ({pad2(count(id))})
-                </button>
-              );
-            })}
-          </div>
-                  </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="분류 필터">
+          {filters.map(({ id, label }) => {
+            const on = filter === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setFilter(id);
+                  setShowAll(false);
+                }}
+                className={cx(
+                  'min-h-11 cursor-pointer rounded-full border px-4 font-mono text-caption uppercase transition-colors',
+                  on ? 'border-fg bg-fg text-bg' : 'border-line-strong bg-transparent text-fg-subtle hover:text-fg',
+                )}
+              >
+                {label} ({pad2(count(id))})
+              </button>
+            );
+          })}
+        </div>
 
         <ol className="relative m-0 flex list-none flex-col gap-12 p-0">
           {/* timeline rail, aligned with the dot column */}
