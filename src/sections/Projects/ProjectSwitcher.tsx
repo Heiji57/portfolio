@@ -21,7 +21,7 @@ export function ProjectSwitcher({ current, onOpen }: { current: number; onOpen: 
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,760px)] justify-center border-t border-line px-gutter pt-18 pb-24">
+    <div className="grid grid-cols-[minmax(0,1080px)] justify-center border-t border-line px-gutter pt-18 pb-24">
       <div className="flex flex-col gap-6">
         <span className="font-mono text-caption text-fg-muted uppercase">
           Projects · {pad2(current + 1)} / {pad2(projects.length)} 보는 중
@@ -65,7 +65,7 @@ export function ProjectSwitcher({ current, onOpen }: { current: number; onOpen: 
           href="#"
           onClick={open(selected)}
           className={cx(
-            'grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] items-center gap-6 border-t border-line pt-6 text-fg',
+            'grid items-center gap-6 border-t border-line pt-6 text-fg sm:grid-cols-[240px_minmax(0,1fr)]',
             focusRing,
           )}
         >

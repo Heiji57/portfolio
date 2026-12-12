@@ -29,7 +29,7 @@ export function Records({ onOpen }: { onOpen: (index: number) => void }) {
   return (
     <Section
       id="records"
-      className="grid min-h-screen snap-start content-center items-start gap-x-16 gap-y-12 py-[clamp(64px,9vw,120px)] min-[952px]:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]"
+      className="grid min-h-screen snap-start content-start items-start gap-x-16 gap-y-12 py-[clamp(64px,9vw,120px)] min-[952px]:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]"
     >
       <div className="flex flex-col gap-5 min-[952px]:order-last min-[952px]:items-end min-[952px]:text-right">
         <Eyebrow>/ 05 Records</Eyebrow>
@@ -38,30 +38,27 @@ export function Records({ onOpen }: { onOpen: (index: number) => void }) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="분류 필터">
-            {filters.map(({ id, label }) => {
-              const on = filter === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setFilter(id);
-                    setShowAll(false);
-                  }}
-                  className={cx(
-                    'min-h-11 cursor-pointer rounded-full border px-4 font-mono text-caption uppercase transition-colors',
-                    on ? 'border-fg bg-fg text-bg' : 'border-line-strong bg-transparent text-fg-subtle hover:text-fg',
-                  )}
-                >
-                  {label} ({pad2(count(id))})
-                </button>
-              );
-            })}
-          </div>
-          <span className="font-mono text-caption text-fg-muted uppercase">({pad2(all.length)}) Records</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="분류 필터">
+          {filters.map(({ id, label }) => {
+            const on = filter === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setFilter(id);
+                  setShowAll(false);
+                }}
+                className={cx(
+                  'min-h-11 cursor-pointer rounded-full border px-4 font-mono text-caption uppercase transition-colors',
+                  on ? 'border-fg bg-fg text-bg' : 'border-line-strong bg-transparent text-fg-subtle hover:text-fg',
+                )}
+              >
+                {label} ({pad2(count(id))})
+              </button>
+            );
+          })}
         </div>
 
         <ol className="relative m-0 flex list-none flex-col gap-12 p-0">
