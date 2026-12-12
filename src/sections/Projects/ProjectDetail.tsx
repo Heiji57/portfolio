@@ -236,7 +236,9 @@ export function ProjectDetail({ index, onOpen, onClose }: ProjectDetailProps) {
 
         <section className="flex flex-col gap-8">
           <SectionTitle no={architecture ? 5 : 4}>회고</SectionTitle>
-          <Bullets items={retro} className="text-body-lg leading-[1.85] text-fg-soft" />
+          <p className="m-0 text-body-lg leading-[1.85] text-pretty text-fg-soft">
+            <Emphasis text={retro} />
+          </p>
         </section>
       </article>
 
