@@ -455,7 +455,70 @@ const entries: ProjectEntry[] = [
     stack: ['FastAPI', 'PostgreSQL(pgvector)', 'Redis', 'Celery', 'Gemini', 'React', 'TypeScript'],
     intro: '할 일과 하루 회고를 기록하면 GitHub 커밋, Google Calendar 일정과 연결해 **주간 · 월간 · 연간 회고를 AI가 자동으로 요약**하고, 사용자가 정한 주제에 맞는 기록을 **임베딩 검색으로 모아 정리**해 주는 서비스입니다. 기획부터 FE · BE · AI까지 혼자 개발했고, 서버는 FastAPI와 Clean Architecture로 구성했습니다.',
     architecture: {
-      image: { file: 'pipeline', caption: '서비스 파이프라인' },
+      flows: [
+        {
+          id: 'ai',
+          name: 'AI 비서',
+          path: 'Web → AI 비서 API → Celery ai_tasks → worker-ai (Gemini 도구 루프) → Redis pub/sub → SSE → Web',
+          desc: '읽기 도구는 바로 실행하고, 할 일 · 회고를 바꾸는 일은 제안으로만 남겨 사용자가 적용해야 반영됩니다.',
+        },
+        {
+          id: 'suggest',
+          name: '오늘의 추천',
+          path: 'Web → 오늘의 추천 → PostgreSQL (추천 · 행동 기록) → Web',
+          desc: '빈 시간 · 지난 마감 · 커밋과 맞는 일을 규칙으로 찾고, 사용자 한 명의 반응으로 순서와 노출을 정합니다. LLM을 부르지 않습니다.',
+        },
+        {
+          id: 'summary',
+          name: '요약 · 임베딩',
+          path: 'worker-beat → worker-ai → Gemini → PostgreSQL + pgvector → 알림 SSE',
+          desc: '사용자 시간대 01시에 주간 · 월간 · 연간 요약을 만들고, 저장된 글은 5분마다 임베딩해 주제 정리에 씁니다.',
+        },
+        {
+          id: 'sync',
+          name: '캘린더 · GitHub 연동',
+          path: 'Web → 회고 · 할 일 API → worker-calendar ↔ Google Calendar · GitHub',
+          desc: 'Google 일정은 5분마다 가져와 할 일로 만들고, 고친 할 일은 다시 올립니다. 그날 커밋은 회고에 함께 묶입니다.',
+        },
+      ],
+      layers: [
+        {
+          code: 'CLIENT',
+          name: '클라이언트',
+          link: 'REST · SSE',
+          nodes: [{ title: 'Web', note: 'React 19 · Vite · Cloudflare Workers', flows: ['ai', 'suggest', 'summary', 'sync'] }],
+        },
+        {
+          code: 'API SERVER',
+          name: 'API 서버 (FastAPI)',
+          link: 'Celery 작업 등록',
+          nodes: [
+            { title: 'AI 비서 API', note: '사용량 예약 · 202 응답 · SSE 스트림', flows: ['ai'] },
+            { title: '오늘의 추천', note: '규칙 + 사용자별 행동 학습', flows: ['suggest'] },
+            { title: '회고 · 할 일 API', note: '저장 시 임베딩 큐 적재', flows: ['summary', 'sync'] },
+          ],
+        },
+        {
+          code: 'WORKER',
+          name: '비동기 작업 (Celery)',
+          link: '호출 · 읽기 · 쓰기',
+          nodes: [
+            { title: 'worker-ai', note: 'AI 도구 루프 · 요약 · 주제 정리', flows: ['ai', 'summary'] },
+            { title: 'worker-beat', note: '요약 dispatch · 임베딩 · 알림 · AI 예약', flows: ['summary'] },
+            { title: 'worker-calendar', note: '5분 pull · 수정 후 push', flows: ['sync'] },
+          ],
+        },
+        {
+          code: 'STORAGE · EXTERNAL',
+          name: '저장소 · 외부 서비스',
+          nodes: [
+            { title: 'PostgreSQL 17 + pgvector', note: '회고 · 할 일 · 제안 · 임베딩', kind: 'store', flows: ['ai', 'suggest', 'summary', 'sync'] },
+            { title: 'Redis', note: 'Celery broker · SSE pub/sub', kind: 'store', flows: ['ai', 'summary'] },
+            { title: 'Gemini', note: '2.5 Flash · gemini-embedding-001', kind: 'external', flows: ['ai', 'summary'] },
+            { title: 'Google Calendar · GitHub', note: '일정 동기화 · 커밋 조회', kind: 'external', flows: ['sync'] },
+          ],
+        },
+      ],
     },
     features: [
       { group: '할 일 관리', items: ['할 일 · 반복 할 일 관리', 'Google Calendar 동기화'] },
