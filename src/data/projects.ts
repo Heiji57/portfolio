@@ -440,10 +440,10 @@ const entries: ProjectEntry[] = [
   {
     slug: 'archive',
     gallery: {
-      '01': { caption: '월간 캘린더 화면' },
-      '02': { caption: '회고 화면' },
-      '03': { caption: '주간 요약 화면' },
-      '04': { caption: '회고 본문 화면' },
+      '01': { caption: '주간 캘린더', description: '일정과 할 일을 한 화면에 두고, 오른쪽에서 오늘 남은 일을 확인합니다.' },
+      '02': { caption: '할 일 보드', description: '날짜별 열에 할 일을 쌓고, 시간과 진행 상태를 카드로 봅니다.' },
+      '03': { caption: '회고 목록', description: '일간 · 주간 · 월간 회고를 카드로 모아 보고, 기간별로 요약을 만듭니다.' },
+      '04': { caption: '회고 본문', description: '회고를 쓰면 그날 완료한 작업과 커밋이 아래에 함께 묶입니다.' },
     },
     title: 'ARCHIVE',
     category: 'AI Productivity',
