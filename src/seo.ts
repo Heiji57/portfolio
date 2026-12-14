@@ -124,7 +124,7 @@ export function llmsTxt() {
         if (items?.length) lines.push('', `${label}:`, ...items.map((item) => `- ${plainText(item)}`));
       }
     });
-    lines.push('', '#### 회고', '', ...project.retro.map((r) => `- ${plainText(r)}`));
+    lines.push('', '#### 회고', '', plainText(project.retro));
   }
 
   lines.push('', '## FAQ');
