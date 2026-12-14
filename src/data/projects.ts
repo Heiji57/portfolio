@@ -91,6 +91,8 @@ interface ProjectEntry {
   /** Shown after the team size when there are no `teamParts`. */
   teamNote?: string;
   teamParts?: TeamPart[];
+  /** GitHub organization (or repository list) linked next to the team size. */
+  github?: string;
   stack: string[];
   /** 01 프로젝트 소개 (emphasis) */
   intro: string;
@@ -151,6 +153,7 @@ const entries: ProjectEntry[] = [
     period: '2026.10 ~ 12.10',
     role: 'AI Server · Frontend',
     team: '팀 2명',
+    github: 'https://github.com/JKYMHS',
     teamNote: '백엔드 1명과 협업',
     stack: ['FastAPI', 'asyncio', 'Claude Sonnet 5.5', 'SQLAlchemy', 'MySQL', 'React', 'TypeScript'],
     intro: '가고 싶은 곳이 여러 개여도, 동선 · 운영 시간 · 휴무일까지 따져 일정으로 엮는 데는 시간이 오래 걸립니다. 어디갈래는 관광지와 축제를 지도와 표로 둘러보고 마음에 드는 곳을 모은 뒤, 기간 · 동행 · 여행 속도만 고르면 **AI가 성격이 다른 여행 코스 3개를 일차별로 짜 주는 서비스**입니다. 고른 코스는 여행으로 저장해 일정안 여러 개 중 하나를 확정하고, **구글 캘린더에 한 번에 올릴 수 있습니다.** 저는 코스를 짜는 **AI 서버와 웹 프론트엔드**를 맡았습니다.',
@@ -276,6 +279,7 @@ const entries: ProjectEntry[] = [
     period: '2026.01 ~ 05',
     role: 'PM · Backend',
     team: '팀 6명',
+    github: 'https://github.com/plain-bookshelf',
     teamParts: [
       { label: 'FE', count: 2 },
       { label: 'BE', count: 1, mine: true },
@@ -425,6 +429,7 @@ const entries: ProjectEntry[] = [
     period: '2026.05 ~ Present',
     role: 'Full-stack · AI',
     team: '1인 개발',
+    github: 'https://github.com/Heiji57?tab=repositories&q=ARCHIVE',
     stack: ['FastAPI', 'PostgreSQL(pgvector)', 'Redis', 'Celery', 'Gemini', 'React', 'TypeScript'],
     intro: '할 일과 하루 회고를 기록하면 GitHub 커밋, Google Calendar 일정과 연결해 **주간 · 월간 · 연간 회고를 AI가 자동으로 요약**하고, 사용자가 정한 주제에 맞는 기록을 **임베딩 검색으로 모아 정리**해 주는 서비스입니다. 기획부터 FE · BE · AI까지 혼자 개발했고, 서버는 FastAPI와 Clean Architecture로 구성했습니다.',
     architecture: {
